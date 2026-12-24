@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>নৌকার দুষ্টুমি: ছবি দিয়ে</title>
+<meta name="claude:search" content="An interactive Bengali CSS animation lesson. A sister and her little brother sit face to face in a wooden country boat on a sunny river; press a button and he pushes her in, she splashes and floats back up. Buttons change speed and push strength, and code cards show layers, pose swaps, transform-origin and keyframes. Also: CSS keyframes demo, checkbox hack, CSS variables.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700&family=Hind+Siliguri:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#06454f;--panel:#04343c;--ink:#f0fbfa;--soft:#b5dcdc;--pink:#e0246f;--sun:#ffd84d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.6 "Hind Siliguri",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;line-height:1.2;margin:0}
+p{margin:0}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.top h1{font-size:clamp(28px,4.4vw,44px);text-align:center;padding:18px 16px 14px}
+.top h1 small{display:block;font:600 clamp(15px,1.8vw,18px)/1.4 "Hind Siliguri",sans-serif;color:var(--soft);margin-top:4px}
+
+/* ---------- মঞ্চ: সব ছবি এর ভেতরে, ১২০০×৬৪০ মাপে ভাবা ---------- */
+.stage{position:relative;width:min(100%,calc(80svh * 1.875));aspect-ratio:1200/640;margin-inline:auto;overflow:hidden;container-type:inline-size;background:#1fa3b3}
+.world{position:absolute;inset:0;
+  --u:calc(100cqw / 1200);          /* ১ ইউনিট = মঞ্চের ১২০০ ভাগের ১ ভাগ */
+  --slow:1;--power:2;
+  --X:calc((180 + 35 * var(--power)) * var(--u));   /* কত দূরে পড়বে */
+  --H:calc(-60 * var(--power) * var(--u))}          /* কত উঁচুতে উঠবে */
+.world img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+.river{inset:0;width:100%;height:100%}
+.front{left:0;top:calc(461.4 * var(--u));width:100%}
+
+/* ধাপ ১: নৌকা দোলে, আপু আর ভাই তার সঙ্গে */
+.boat,.boatfront{left:calc(220 * var(--u));top:calc(290 * var(--u));width:calc(760 * var(--u))}
+.ride{position:absolute;inset:0;transform-origin:calc(600 * var(--u)) calc(480 * var(--u));animation:rock 1.8s ease-in-out infinite alternate}
+@keyframes rock{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+.apu,.bhai{position:absolute}
+.bhai{left:calc(585 * var(--u));top:calc(238 * var(--u));width:calc(151 * var(--u));height:calc(190 * var(--u));transform-origin:50% 100%}
+.apu{left:calc(712 * var(--u));top:calc(198 * var(--u));width:calc(212 * var(--u));height:calc(230 * var(--u))}
+.apu img,.bhai img{inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.pose2,.pose3{opacity:0}
+.apu .pose3{inset:auto;left:calc(-2 * var(--u));top:calc(-40 * var(--u));width:calc(215 * var(--u));height:calc(190 * var(--u))}
+
+/* পানির ঢেউয়ের দাগ */
+.lines{position:absolute;inset:0;pointer-events:none}
+.lines i{position:absolute;height:calc(4 * var(--u));border-radius:9px;background:#d6f7f4;opacity:.55;animation:flow 5s linear infinite}
+@keyframes flow{from{transform:translateX(calc(40 * var(--u)))}to{transform:translateX(calc(-80 * var(--u)))}}
+
+/* ধাপ ২: ভাই ধাক্কা দেয় (০ থেকে .৬ সেকেন্ড) */
+@keyframes push{0%{transform:rotate(0)}45%{transform:rotate(-4deg)}100%{transform:translateX(calc(30 * var(--u))) rotate(20deg)}}
+@keyframes back{from{transform:translateX(calc(30 * var(--u))) rotate(20deg)}to{transform:rotate(0)}}
+@keyframes show{from,to{opacity:1}}
+@keyframes hide{from,to{opacity:0}}
+#push:checked ~ .top .bhai{animation:
+  push calc(.6s * var(--slow)) ease-in forwards,
+  back calc(.6s * var(--slow)) ease-out calc(.6s * var(--slow)) forwards}
+#push:checked ~ .top .bhai .pose2{animation:show calc(.8s * var(--slow)) calc(.18s * var(--slow))}
+#push:checked ~ .top .bhai .pose1{animation:hide calc(.8s * var(--slow)) calc(.18s * var(--slow))}
+
+/* ধাপ ৩: আপু উল্টে পানিতে পড়ে (.৬ থেকে ১.৭ সেকেন্ড) */
+@keyframes fall{
+  0%{transform:translate(0,0) rotate(0);animation-timing-function:ease-out}
+  45%{transform:translate(calc(var(--X) * .5),var(--H)) rotate(150deg);animation-timing-function:ease-in}
+  100%{transform:translate(var(--X),calc(275 * var(--u))) rotate(360deg)}}
+/* ধাপ ৪: ঝপাং! তারপর ভেসে ওঠে, দুলতে থাকে */
+@keyframes float{
+  0%,25%{transform:translate(var(--X),calc(275 * var(--u)))}
+  60%{transform:translate(var(--X),calc(128 * var(--u)))}
+  80%{transform:translate(var(--X),calc(162 * var(--u)))}
+  100%{transform:translate(var(--X),calc(150 * var(--u)))}}
+@keyframes bob{from{transform:translate(var(--X),calc(150 * var(--u)))}to{transform:translate(var(--X),calc(157 * var(--u))) rotate(-3deg)}}
+#push:checked ~ .top .apu{animation:
+  fall calc(1.1s * var(--slow)) calc(.6s * var(--slow)) forwards,
+  float calc(1.4s * var(--slow)) ease-out calc(1.7s * var(--slow)) forwards,
+  bob 1.2s ease-in-out calc(3.1s * var(--slow)) infinite alternate}
+#push:checked ~ .top .apu .pose2{animation:show calc(1.4s * var(--slow)) calc(.55s * var(--slow))}
+#push:checked ~ .top .apu .pose1{animation:hide 1ms calc(.55s * var(--slow)) forwards}
+/* পানির নিচে থাকতেই রাগী ভেসে-থাকার ছবিতে বদল */
+#push:checked ~ .top .apu .pose3{animation:show 1ms calc(1.95s * var(--slow)) forwards}
+
+/* ঝপাং: ফোঁটা আর গোল ঢেউ, এগুলো ছবি নয়, CSS */
+.splash{position:absolute;left:0;top:0;transform:translate(calc(818 * var(--u) + var(--X)),calc(468 * var(--u)))}
+.splash *{position:absolute;opacity:0;border-radius:50%}
+.drop{width:calc(var(--r) * 2 * var(--u));height:calc(var(--r) * 2 * var(--u));margin:calc(var(--r) * -1 * var(--u));background:#e6fbf8}
+.drop:nth-child(3n){background:#8fdde0}
+.ring{width:calc(150 * var(--u));height:calc(28 * var(--u));margin:calc(-14 * var(--u)) calc(-75 * var(--u));border:calc(5 * var(--u)) solid #e6fbf8}
+@keyframes splash{
+  0%{transform:translate(0,0);opacity:1;animation-timing-function:ease-out}
+  45%{transform:translate(calc(var(--dx) * .6 * var(--u)),calc(var(--dy) * var(--u)));opacity:1;animation-timing-function:ease-in}
+  100%{transform:translate(calc(var(--dx) * var(--u)),calc(30 * var(--u)));opacity:0}}
+@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(1.7);opacity:0}}
+#push:checked ~ .top .drop{animation:splash calc(.9s * var(--slow)) calc(1.7s * var(--slow))}
+#push:checked ~ .top .ring{animation:ring calc(1.3s * var(--slow)) ease-out calc(1.7s * var(--slow))}
+#push:checked ~ .top .ring + .ring{animation-delay:calc(1.95s * var(--slow))}
+
+/* কথার বেলুন */
+.say{position:absolute;background:#fff;border-radius:calc(16 * var(--u));padding:calc(6 * var(--u)) calc(18 * var(--u));font:700 calc(28 * var(--u))/1.3 "Baloo Da 2","Hind Siliguri",sans-serif;white-space:nowrap;transform:scale(0);transform-origin:30% 100%}
+.say::after{content:"";position:absolute;left:28%;bottom:calc(-14 * var(--u));border:calc(10 * var(--u)) solid transparent;border-top:calc(14 * var(--u)) solid #fff;border-bottom:0}
+.say.a{left:calc(520 * var(--u));top:calc(150 * var(--u));color:#1d4f91}
+.say.b{left:calc(700 * var(--u) + var(--X));top:calc(215 * var(--u));color:#b51557}
+@keyframes pop{to{transform:scale(1)}}
+#push:checked ~ .top .say{animation:pop .3s ease-out calc(2.8s * var(--slow)) forwards}
+
+/* বাটনগুলো আসলে লুকানো checkbox আর radio */
+.ctl{position:fixed;opacity:0;pointer-events:none}
+#s2:checked ~ .top .world{--slow:2.5}
+#s3:checked ~ .top .world{--slow:5}
+#p1:checked ~ .top .world{--power:1}
+#p3:checked ~ .top .world{--power:3}
+@media (prefers-reduced-motion:reduce){
+  .ride,.lines i,#push:checked ~ .top :is(.drop,.ring){animation:none}
+  #push:checked ~ .top .apu{animation:float 1ms forwards}
+  #push:checked ~ .top :is(.bhai,.say){animation-duration:1ms;animation-delay:0s}
+  #push:checked ~ .top .bhai :is(.pose1,.pose2),#push:checked ~ .top .apu .pose2{animation:none}
+  #push:checked ~ .top .apu .pose1{animation:hide 1ms forwards}
+  #push:checked ~ .top .apu .pose3{animation:show 1ms forwards}}
+</style>
+</head>
+<body>
+<!-- চাবি: এগুলোর অবস্থা দেখে CSS অ্যানিমেশন চালায় -->
+<input class="ctl" type="checkbox" id="push" aria-label="ধাক্কা দাও">
+<input class="ctl" type="radio" name="slow" id="s1" checked aria-label="স্বাভাবিক গতি"><input class="ctl" type="radio" name="slow" id="s2" aria-label="ধীরে"><input class="ctl" type="radio" name="slow" id="s3" aria-label="স্লো মোশন">
+<input class="ctl" type="radio" name="power" id="p1" aria-label="আস্তে ধাক্কা"><input class="ctl" type="radio" name="power" id="p2" checked aria-label="মাঝারি ধাক্কা"><input class="ctl" type="radio" name="power" id="p3" aria-label="জোরে ধাক্কা">
+
+<header class="top">
+<h1>CSS দিয়ে নৌকার দুষ্টুমি</h1>
+<div class="stage" role="img" aria-label="নদীতে নৌকায় মুখোমুখি বসা ছোট ভাই আর হিজাব পরা আপু">
+<div class="world">
+  <img class="river" src="../img/river.jpg" alt="">
+  <div class="lines"><i style="left:8%;top:62%;width:7%"></i><i style="left:30%;top:58%;width:5%;animation-duration:7s"></i><i style="left:70%;top:60%;width:6%"></i><i style="left:88%;top:65%;width:5%;animation-duration:6s"></i></div>
+  <div class="ride">
+    <img class="boat" src="../img/boat.png" alt="">
+    <div class="bhai"><img class="pose1" src="../img/bhai-sit.png" alt=""><img class="pose2" src="../img/bhai-push.png" alt=""></div>
+    <div class="apu"><img class="pose1" src="../img/apu-sit.png" alt=""><img class="pose2" src="../img/apu-fall.png" alt=""><img class="pose3" src="../img/apu-float.png" alt=""></div>
+    <img class="boatfront" src="../img/boat-front.png" alt="">
+  </div>
+  <!-- সামনের পানি: পেছনের ছবিরই নিচের অংশ, ঢেউ-কাটা। এর পেছনে গেলেই ডুবে যাওয়া মনে হয় -->
+  <img class="front" src="../img/water-front.png" alt="">
+  <div class="lines"><i style="left:15%;top:80%;width:8%;animation-duration:4s"></i><i style="left:48%;top:88%;width:9%;animation-duration:6s"></i><i style="left:78%;top:84%;width:7%;animation-duration:4.5s"></i></div>
+  <div class="splash">
+    <span class="ring"></span><span class="ring"></span>
+    <span class="drop" style="--r:5;--dx:-125;--dy:-60"></span><span class="drop" style="--r:8;--dx:-98;--dy:-120"></span><span class="drop" style="--r:11;--dx:-80;--dy:-75"></span><span class="drop" style="--r:14;--dx:-62;--dy:-165"></span><span class="drop" style="--r:5;--dx:-40;--dy:-105"></span><span class="drop" style="--r:8;--dx:-26;--dy:-200"></span><span class="drop" style="--r:11;--dx:-8;--dy:-140"></span><span class="drop" style="--r:14;--dx:10;--dy:-90"></span><span class="drop" style="--r:5;--dx:24;--dy:-210"></span><span class="drop" style="--r:8;--dx:42;--dy:-130"></span><span class="drop" style="--r:11;--dx:60;--dy:-170"></span><span class="drop" style="--r:14;--dx:78;--dy:-70"></span><span class="drop" style="--r:5;--dx:100;--dy:-125"></span><span class="drop" style="--r:8;--dx:128;--dy:-58"></span>
+  </div>
+  <p class="say a">হি হি হি!</p>
+  <p class="say b">ভাইয়াআআ!</p>
+</div>
+</div>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:end;padding-block:18px 36px}
+.bar label{display:grid;place-items:center;font-weight:600;cursor:pointer;min-height:48px;padding:8px 18px;border-radius:12px;text-align:center}
+.bar .go{background:var(--sun);color:#3a2500;font-size:21px;min-height:64px;min-width:230px}
+.go .again{display:none}
+#push:checked ~ .bar .again{display:inline}
+#push:checked ~ .bar .first{display:none}
+.set p{font-weight:600;margin-bottom:6px}
+.set div{display:flex;background:var(--panel);border-radius:14px;padding:4px}
+#s1:checked ~ .bar [for=s1],#s2:checked ~ .bar [for=s2],#s3:checked ~ .bar [for=s3],
+#p1:checked ~ .bar [for=p1],#p2:checked ~ .bar [for=p2],#p3:checked ~ .bar [for=p3]{background:var(--ink);color:#04343c}
+#push:focus-visible ~ .bar .go,#s1:focus-visible ~ .bar [for=s1],#s2:focus-visible ~ .bar [for=s2],#s3:focus-visible ~ .bar [for=s3],
+#p1:focus-visible ~ .bar [for=p1],#p2:focus-visible ~ .bar [for=p2],#p3:focus-visible ~ .bar [for=p3]{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:640px){.bar .go,.set{width:100%}.set label{flex:1;padding-inline:6px}}
+</style>
+<div class="wrap bar">
+<label class="go" for="push"><span class="first">ধাক্কা দাও!</span><span class="again">আবার নৌকায় তোলো</span></label>
+<div class="set"><p>গতি</p><div><label for="s1">স্বাভাবিক</label><label for="s2">ধীরে</label><label for="s3">স্লো মোশন</label></div></div>
+<div class="set"><p>ধাক্কার জোর</p><div><label for="p1">আস্তে</label><label for="p2">মাঝারি</label><label for="p3">জোরে</label></div></div>
+</div>
+
+<style>
+.learn{background:var(--panel);padding-block:44px 56px}
+.learn h2{font-size:clamp(28px,4vw,38px);margin-bottom:12px}
+.learn .lead{max-width:66ch;margin:0 0 18px;color:var(--soft)}
+.files{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 34px;padding:0;list-style:none}
+.files li{background:#062a31;border-radius:14px;padding:10px 14px 10px 10px;display:flex;align-items:center;gap:10px;font-size:15px}
+.files img{width:64px;height:64px;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#0b3d45 0 25%,#08333a 0 50%) 0 0/14px 14px}
+.files b{display:block;font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--sun);font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px}
+#steps article{background:#062a31;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
+#steps h3{font-size:25px}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em;color:var(--sun);overflow-wrap:anywhere}
+#steps pre{margin:0;overflow-x:auto;background:#021c21;border-radius:10px;padding:16px;font:14px/1.65 "JetBrains Mono","Hind Siliguri",monospace;color:#d8f3ef;flex:1}
+</style>
+<section class="learn"><div class="wrap">
+<h2>যেভাবে হলো</h2>
+<h3 style="font-size:25px;margin:0 0 6px">যে ছবিগুলো দিয়ে বানানো</h3>
+<p class="lead">কারও হাত-পা বাঁকানো হয়নি। একই জায়গায় দুটো ছবি রাখা থাকে, ঠিক সময়ে একটা লুকিয়ে আরেকটা দেখানো হয়।</p>
+<ul class="files">
+<li><img src="../img/river.jpg" alt=""><span>নদী<b>river.jpg</b></span></li>
+<li><img src="../img/boat.png" alt=""><span>নৌকা<b>boat.png</b></span></li>
+<li><img src="../img/boat-front.png" alt=""><span>নৌকার সামনের কিনারা<b>boat-front.png</b></span></li>
+<li><img src="../img/bhai-sit.png" alt=""><span>ভাই বসে<b>bhai-sit.png</b></span></li>
+<li><img src="../img/bhai-push.png" alt=""><span>ভাই ধাক্কা দিচ্ছে<b>bhai-push.png</b></span></li>
+<li><img src="../img/apu-sit.png" alt=""><span>আপু বসে<b>apu-sit.png</b></span></li>
+<li><img src="../img/apu-fall.png" alt=""><span>আপু পড়ে যাচ্ছে<b>apu-fall.png</b></span></li>
+<li><img src="../img/apu-float.png" alt=""><span>আপু ভেসে উঠে রাগ<b>apu-float.png</b></span></li>
+<li><img src="../img/water-front.png" alt=""><span>সামনের পানি<b>water-front.png</b></span></li>
+</ul>
+<div id="steps">
+<article><h3>১. ছবিগুলো স্তরে স্তরে</h3><p>সব <code>&lt;img></code> একটা মঞ্চের ভেতরে <code>position: absolute</code>। HTML-এ যেটা পরে আসে, সেটা ওপরে বসে। ছইসহ পুরো নৌকা সবার পেছনে, তারপর ভাই-আপু, আর তাদের সামনে নৌকার কিনারার আলাদা টুকরো, যাতে পা নৌকার ভেতরে লুকায়।</p><pre tabindex="0">&lt;div class="stage">
+  &lt;img class="river" src="river.jpg">
+  &lt;img class="boat"  src="boat.png">
+  &lt;img class="bhai"  src="bhai-sit.png">
+  &lt;img class="apu"   src="apu-sit.png">
+  &lt;img class="boatfront" src="boat-front.png">
+  &lt;img class="front" src="water-front.png">
+&lt;/div>
+
+.stage { position: relative; }
+.stage img { position: absolute; }</pre></article>
+<article><h3>২. ছোট পর্দায় সব একসাথে ছোট হয়</h3><p>মঞ্চকে ১২০০ ভাগে ভাগ করে নিয়েছি। <code>cqw</code> মানে মঞ্চের চওড়ার ১০০ ভাগের ১ ভাগ। সব মাপ এই ইউনিটে, তাই ফোনে ছবি আর নড়াচড়া একই অনুপাতে ছোট হয়।</p><pre tabindex="0">.stage { container-type: inline-size; }
+.world { --u: calc(100cqw / 1200); }
+
+.boat {
+  left:  calc(220 * var(--u));
+  width: calc(760 * var(--u));
+}</pre></article>
+<article><h3>৩. পোজ বদলানো = ছবি বদলানো</h3><p>ছবির হাত বাঁকানো যায় না। তাই দুটো ছবি একই জায়গায় রাখি, আর ঠিক সময়ে একটা লুকিয়ে আরেকটা দেখাই। কার্টুনে একেই ফ্রেম বলে।</p><pre tabindex="0">@keyframes show { from, to { opacity: 1; } }
+@keyframes hide { from, to { opacity: 0; } }
+
+.bhai .pose2 { opacity: 0; }   /* ধাক্কার ছবি */
+#push:checked ~ .top .bhai .pose2 {
+  animation: show .8s .18s;   /* .১৮ থেকে .৯৮ সেকেন্ড */
+}
+#push:checked ~ .top .bhai .pose1 {
+  animation: hide .8s .18s;
+}</pre></article>
+<article><h3>৪. কোন বিন্দুকে ঘিরে ঘুরবে</h3><p><code>transform-origin</code> ঠিক করে ঘোরার কেন্দ্র। ভাই বসার জায়গায় ভর দিয়ে সামনে ঝোঁকে, আর নৌকা দোলে নিচের মাঝখানকে ঘিরে। ভাই-আপু নৌকার একই বাক্সে, তাই তারাও সঙ্গে দোলে।</p><pre tabindex="0">.bhai { transform-origin: 50% 100%; }
+
+.ride {   /* নৌকা + ভাই + আপু */
+  transform-origin: calc(600 * var(--u))
+                    calc(480 * var(--u));
+  animation: rock 1.8s ease-in-out
+             infinite alternate;
+}</pre></article>
+<article><h3>৫. ডুবে যাওয়ার কৌশল</h3><p>সামনের পানি আসলে নদীর ছবিরই নিচের টুকরো, ওপরটা ঢেউ করে কাটা। পেছনের ছবির সঙ্গে হুবহু মেলে, তাই চোখে পড়ে না। আপু এর পেছনে নামলে মনে হয় পানিতে ডুবেছে।</p><pre tabindex="0">.front {
+  top: calc(461.4 * var(--u));
+  width: 100%;
+}
+@keyframes float {
+  0%, 25% { transform: translate(var(--X),
+                    calc(275 * var(--u))); }
+  60%     { transform: translate(var(--X),
+                    calc(128 * var(--u))); }
+  100%    { transform: translate(var(--X),
+                    calc(150 * var(--u))); }
+}</pre></article>
+<article><h3>৬. একটার পর একটা</h3><p>শেষের সংখ্যাটা <code>animation-delay</code>। পড়া শুরু .৬ সেকেন্ডে, ভেসে ওঠা ১.৭ সেকেন্ডে, তারপর অনবরত দোলা। গতির বাটন সবগুলোকে <code>--slow</code> দিয়ে গুণ করে।</p><pre tabindex="0">#push:checked ~ .top .apu {
+  animation:
+    fall  1.1s           .6s forwards,
+    float 1.4s ease-out 1.7s forwards,
+    bob   1.2s ease-in-out 3.1s
+          infinite alternate;
+}</pre></article>
+</div>
+</div></section>
+</body>
+</html>

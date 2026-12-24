@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSS অ্যানিমেশন: ওয়েবপেজে প্রাণ আনা</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@400..800&family=Hind+Siliguri:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+*{margin:0}
+html,body{height:100%;background:#0B2B30;overflow:hidden}
+body{font:32px/1.2 sans-serif}
+#deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%}
+#deck>section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;isolation:isolate;display:none}
+#deck>section.on{display:flex}
+h1{font-size:96px;font-weight:600}h2{font-size:64px;font-weight:600}h3{font-size:44px;font-weight:600}
+p,li,h1,h2,h3,td,th{overflow-wrap:break-word}
+table{width:100%;border-collapse:separate;border-spacing:0;border:solid #0003;border-width:2px 0 0 2px}
+th,td{padding:.35em .6em;text-align:left;border:solid #0003;border-width:0 2px 2px 0}
+.fragment{opacity:0;visibility:hidden}.fragment.visible{opacity:1;visibility:visible}
+#count{position:fixed;right:14px;bottom:10px;font:14px sans-serif;color:#9FC3BF;opacity:.6}
+
+:root {--bg:#EFF7F6;--ink:#10363C;--soft:#46625F;--panel:#0E3A40;--card:#FAFDFC;--line:#BFD9D6;--pink:#C2185B;--amber:#F6BC45;--mint:#8FE3D6;--pale:#EAF6F4;--ball:#F2A541;--teal:#1F8A8A}
+body {font-family:"Hind Siliguri", Arial, sans-serif;line-height:1.45}
+section {padding:104px 128px 112px;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;gap:44px}
+h1, h2, h3, p {margin:0}
+h2 {font-family:"Baloo Da 2", "Hind Siliguri", sans-serif;font-size:64px;font-weight:700;line-height:1.25}
+h3 {font-family:"Baloo Da 2", "Hind Siliguri", sans-serif;font-size:44px;font-weight:700;line-height:1.3}
+p {font-size:36px}
+.soft {color:var(--soft)}
+.pink {color:var(--pink)}
+.dark {background:var(--panel);color:var(--pale)}
+.mono {font-family:"JetBrains Mono", "Hind Siliguri", monospace;font-variant-ligatures:none}
+
+/* দুই কলাম: বাঁয়ে কথা আর কোড, ডানে খেলা */
+.split {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+.side {display:flex;flex-direction:column;justify-content:center;gap:36px}
+.code {box-sizing:border-box;background:var(--panel);color:var(--pale);border-radius:20px;padding:36px 44px;display:flex;flex-direction:column;gap:6px}
+.code p {font-family:"JetBrains Mono", "Hind Siliguri", monospace;font-size:28px;line-height:1.55;font-variant-ligatures:none;white-space:pre}
+.code .c {color:#9DB8B4}
+.k {color:var(--amber)}
+.v {color:var(--mint)}
+.say1 {font-size:36px}
+.say1 b {color:var(--pink)}
+
+/* খেলার প্যানেল */
+.demo {position:relative;box-sizing:border-box;background:var(--card);border:2px solid var(--line);border-radius:24px;height:700px;overflow:hidden}
+.hint {position:absolute;left:36px;top:28px;width:720px;font-size:28px;font-weight:600;color:var(--teal)}
+.tag {position:absolute;font-size:28px;font-weight:600;color:var(--soft);white-space:nowrap}
+.track {position:absolute;height:8px;border-radius:4px;background:#9FC3BF}
+.ball {position:absolute;width:96px;height:96px;border-radius:50%;background:var(--ball)}
+.ball .stripe {position:absolute;left:42px;top:8px;width:12px;height:80px;border-radius:6px;background:#FFF6E3}
+.ball.sm {width:72px;height:72px}
+.ball.sm .stripe {left:31px;top:6px;width:10px;height:60px}
+.ball.pk {background:#E0447E}
+.ball.tl {background:#2BA3A3}
+
+/* সব ক্লিকের জিনিস শুরু থেকেই দেখা যায়, ক্লিকে নড়ে */
+.fx.fragment {opacity:1;visibility:visible;transition:none}
+.fx.fragment.visible {opacity:1;visibility:visible}
+
+/* ২: শুরু আর শেষ, মাঝখানটা ব্রাউজারের */
+.ghost {position:absolute;width:120px;height:120px;border-radius:20px;border:4px dashed #7FA9A4;box-sizing:border-box}
+.box {position:absolute;width:120px;height:120px;border-radius:20px;background:var(--pink)}
+.mid {position:absolute;width:120px;height:120px;border-radius:20px;background:#E89AB7}
+.box.fx.fragment.visible {animation:slide 2s ease-in-out both}
+@keyframes slide {from {transform:none} to {transform:translateX(480px)}}
+.mid.fx.fragment {opacity:0}
+.mid.fx.fragment.visible {opacity:.55;animation:midin .4s ease-out both}
+@keyframes midin {from {opacity:0} to {opacity:.55}}
+.steps3 {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.stepc {box-sizing:border-box;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:28px 28px 32px;display:flex;flex-direction:column;gap:8px}
+.stepc .n {font-family:"Baloo Da 2", "Hind Siliguri", sans-serif;font-size:44px;font-weight:700;color:var(--pink);line-height:1.2}
+.stepc .t {font-size:30px}
+
+/* ৩: transition, বল গড়ায় */
+.roll.fx.fragment.visible {animation:roll 2s ease-in-out both}
+@keyframes roll {from {transform:none} to {transform:translateX(552px) rotate(660deg)}}
+
+/* ৪: keyframes, বল লাফায় */
+.jump.fx.fragment.visible {animation:jump 1s both}
+@keyframes jump {0% {transform:translateY(0);animation-timing-function:ease-out} 50% {transform:translateY(-300px);animation-timing-function:ease-in} 100% {transform:translateY(0)}}
+.mark {position:absolute;height:4px;border-radius:2px;background:#C9DFDC}
+
+/* ৫: transform */
+.tbox {position:absolute;width:110px;height:110px;border-radius:18px}
+.tb1 {background:var(--teal)}
+.tb2 {background:var(--pink)}
+.tb3 {background:var(--ball)}
+.tb1.fx.fragment.visible {animation:tmove 1.2s ease-in-out both}
+.tb2.fx.fragment.visible {animation:tturn 1.2s ease-in-out both}
+.tb3.fx.fragment.visible {animation:tgrow 1.2s ease-in-out both}
+@keyframes tmove {from {transform:none} to {transform:translateX(360px)}}
+@keyframes tturn {from {transform:none} to {transform:rotate(135deg)}}
+@keyframes tgrow {from {transform:none} to {transform:scale(1.5)}}
+
+/* ৬: transform-origin */
+.stick {position:absolute;width:48px;height:300px;border-radius:24px}
+.st1 {background:var(--teal);transform-origin:50% 50%}
+.st2 {background:var(--pink);transform-origin:50% 100%}
+.st1.fx.fragment.visible, .st2.fx.fragment.visible {animation:tilt 2.4s ease-in-out both}
+@keyframes tilt {0% {transform:none} 30% {transform:rotate(35deg)} 70% {transform:rotate(-35deg)} 100% {transform:none}}
+.pin {position:absolute;width:28px;height:28px;border-radius:50%;background:var(--ink);border:4px solid var(--card)}
+
+/* ৭: easing দৌড় */
+.r1.fx.fragment.visible {animation:race 2.4s linear both}
+.r2.fx.fragment.visible {animation:race 2.4s ease-in both}
+.r3.fx.fragment.visible {animation:race 2.4s ease-out both}
+@keyframes race {from {transform:none} to {transform:translateX(440px)}}
+
+/* ৮: infinite আর alternate, দোলনা */
+.swing {position:absolute;width:12px;height:300px;transform-origin:50% 0}
+.swing .rope {position:absolute;left:0;top:0;width:12px;height:250px;border-radius:6px;background:#7FA9A4}
+.swing .seat {position:absolute;left:-54px;top:240px;width:120px;height:40px;border-radius:12px}
+.sw1 {animation:swing 1.6s ease-in-out infinite}
+.sw2 {animation:swing 1.6s ease-in-out infinite alternate}
+@keyframes swing {from {transform:rotate(-28deg)} to {transform:rotate(28deg)}}
+.bar {position:absolute;height:16px;border-radius:8px;background:var(--ink)}
+
+/* ৯: delay আর forwards */
+.dbox {position:absolute;width:120px;height:120px;border-radius:20px;background:var(--teal)}
+.dtxt {position:absolute;width:120px;font-family:"Baloo Da 2", "Hind Siliguri", sans-serif;font-size:56px;font-weight:700;line-height:120px;text-align:center;color:var(--pale)}
+.dbox.fx.fragment {opacity:.15}
+.dbox.fx.fragment.visible {opacity:1;animation:dpop .5s ease-out both}
+.d2.fx.fragment.visible {animation-delay:.6s}
+.d3.fx.fragment.visible {animation-delay:1.2s}
+@keyframes dpop {from {opacity:.15;transform:translateY(40px)} to {opacity:1;transform:none}}
+.f1.fx.fragment.visible {animation:fgo 1.6s ease-in-out}
+.f2.fx.fragment.visible {animation:fgo 1.6s ease-in-out forwards}
+@keyframes fgo {from {transform:none} to {transform:translateX(420px) rotate(500deg)}}
+
+/* ১০: ছবি বদলে পোজ বদল */
+.pose {position:absolute;object-fit:contain;object-position:50% 100%}
+.pz2.fx.fragment {opacity:0}
+.pz1.fx.fragment.visible {opacity:0;animation:fadeout .5s ease both}
+.pz2.fx.fragment.visible {opacity:1;animation:fadein .5s ease both}
+@keyframes fadeout {from {opacity:1} to {opacity:0}}
+@keyframes fadein {from {opacity:0} to {opacity:1}}
+.thumbs {display:flex;gap:24px}
+.thumb {box-sizing:border-box;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 16px 12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.thumb p {font-size:28px;font-weight:600}
+
+/* ১১: স্তর আর ডুবে যাওয়া */
+.layers {display:flex;flex-direction:column;gap:18px}
+.layer {box-sizing:border-box;display:flex;gap:24px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 28px}
+.layer .n {font-family:"Baloo Da 2", "Hind Siliguri", sans-serif;font-size:44px;font-weight:700;color:var(--pink);width:44px}
+.layer p {font-size:32px}
+.dive.fx.fragment.visible {animation:dive 3s ease-in-out both}
+@keyframes dive {0% {transform:none} 40%, 55% {transform:translateY(300px)} 100% {transform:none}}
+
+/* ১২: বাটন আর ভ্যারিয়েবল */
+.btn {position:absolute;box-sizing:border-box;width:300px;height:88px;border-radius:20px;background:var(--amber);color:#3A2500;font-size:34px;font-weight:700;line-height:88px;text-align:center}
+.cbox {position:absolute;box-sizing:border-box;width:72px;height:72px;border-radius:14px;border:5px solid var(--ink);background:var(--card)}
+.tick {position:absolute;width:72px;height:72px;border-radius:14px;background:var(--teal)}
+.tick .t1 {position:absolute;left:14px;top:34px;width:22px;height:9px;border-radius:5px;background:var(--pale);transform:rotate(45deg)}
+.tick .t2 {position:absolute;left:26px;top:28px;width:38px;height:9px;border-radius:5px;background:var(--pale);transform:rotate(-50deg)}
+.tick.fx.fragment {opacity:0}
+.tick.fx.fragment.visible {opacity:1;animation:fadein .3s ease both}
+.go1.fx.fragment.visible {animation:p1 1.4s ease-in-out .3s both}
+.go2.fx.fragment.visible {animation:p2 1.4s ease-in-out .3s both}
+.go3.fx.fragment.visible {animation:p3 1.4s ease-in-out .3s both}
+@keyframes p1 {from {transform:none} to {transform:translateX(150px) rotate(240deg)}}
+@keyframes p2 {from {transform:none} to {transform:translateX(300px) rotate(480deg)}}
+@keyframes p3 {from {transform:none} to {transform:translateX(450px) rotate(720deg)}}
+.split.wide {grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+
+/* ১৩: আসল গল্প */
+.boatslide {padding:0;background:#0E3A40}
+.scene {position:absolute;left:0;top:28px;width:1920px;height:1024px;overflow:hidden;background:#1FA3B3}
+.scene img {position:absolute;display:block}
+.ride {position:absolute;left:0;top:0;width:1920px;height:1024px;transform-origin:960px 768px;animation:rock 1.8s ease-in-out infinite alternate}
+@keyframes rock {from {transform:rotate(-1.4deg)} to {transform:rotate(1.4deg)}}
+.bh {transform-origin:50% 100%}
+.bh1.fx.fragment.visible {animation:bh1 1.2s both}
+.bh2.fx.fragment {opacity:0}
+.bh2.fx.fragment.visible {opacity:0;animation:bh2 1.2s both}
+@keyframes bh1 {0% {transform:none;opacity:1;animation-timing-function:ease-in} 12% {opacity:1} 15% {opacity:0} 22% {transform:rotate(-4deg);animation-timing-function:ease-in} 50% {transform:translateX(48px) rotate(20deg);animation-timing-function:ease-out} 81% {opacity:0} 83% {opacity:1} 100% {transform:none;opacity:1}}
+@keyframes bh2 {0% {transform:none;opacity:0;animation-timing-function:ease-in} 12% {opacity:0} 15% {opacity:1} 22% {transform:rotate(-4deg);animation-timing-function:ease-in} 50% {transform:translateX(48px) rotate(20deg);animation-timing-function:ease-out} 81% {opacity:1} 83% {opacity:0} 100% {transform:none;opacity:0}}
+.ap1.fx.fragment.visible {opacity:0;animation:ap1 .6s both}
+@keyframes ap1 {0%, 91% {opacity:1} 92%, 100% {opacity:0}}
+.ap2.fx.fragment {opacity:0}
+.ap2.fx.fragment.visible {opacity:0;animation:ap2 1.4s .55s both}
+@keyframes ap2 {0% {opacity:1;transform:none} 3.6% {transform:none;animation-timing-function:ease-out} 39% {transform:translate(200px,-192px) rotate(150deg);animation-timing-function:ease-in} 82% {transform:translate(400px,440px) rotate(360deg)} 99% {opacity:1;transform:translate(400px,440px) rotate(360deg)} 100% {opacity:0;transform:translate(400px,440px) rotate(360deg)}}
+.ap3.fx.fragment {opacity:0}
+.ap3.fx.fragment.visible {opacity:1;transform:translate(400px,240px);animation:ap3 3.1s both, bob 1.2s ease-in-out 3.1s infinite alternate}
+@keyframes ap3 {0%, 62% {opacity:0;transform:translate(400px,440px)} 63% {opacity:1} 66% {transform:translate(400px,440px);animation-timing-function:ease-out} 82% {transform:translate(400px,205px)} 91% {transform:translate(400px,259px)} 100% {opacity:1;transform:translate(400px,240px)}}
+@keyframes bob {from {transform:translate(400px,240px)} to {transform:translate(400px,251px) rotate(-3deg)}}
+.drop {position:absolute;border-radius:50%;background:#E6FBF8}
+.drop.dk {background:#8FDDE0}
+.drop.fx.fragment, .drop.fx.fragment.visible {opacity:0}
+.ring {position:absolute;box-sizing:border-box;width:240px;height:45px;border-radius:50%;border:8px solid #E6FBF8}
+.ring.fx.fragment, .ring.fx.fragment.visible {opacity:0}
+.ring.fx.fragment.visible {animation:ring 1.3s ease-out 1.7s both}
+.ring.rg2.fx.fragment.visible {animation-delay:1.95s}
+@keyframes ring {from {transform:scale(.2);opacity:1} to {transform:scale(1.7);opacity:0}}
+.bub {position:absolute;box-sizing:border-box;background:#FFFFFE;border-radius:26px;padding:10px 30px}
+.bub p {font-family:"Baloo Da 2", "Hind Siliguri", sans-serif;font-size:45px;font-weight:700;line-height:1.3;white-space:nowrap}
+.bub .tail {position:absolute;left:46px;bottom:-14px;width:30px;height:30px;background:#FFFFFE;transform:rotate(45deg)}
+.bub.fx.fragment {transform:scale(0);transform-origin:30% 100%}
+.bub.fx.fragment.visible {transform:scale(1);animation:pop .3s ease-out 2.8s both}
+@keyframes pop {from {transform:scale(0)} to {transform:scale(1)}}
+.chip {position:absolute;box-sizing:border-box;left:56px;top:76px;width:760px;background:rgba(9,40,45,.82);border-radius:22px;padding:22px 34px;display:flex;flex-direction:column;gap:2px}
+.chip h2 {font-size:52px;color:#F4FBFA}
+.chip p {font-size:30px;color:#CDEBE7}
+
+/* ১৪: কোন অংশে কোন কৌশল */
+.map {font-size:32px;border-collapse:collapse;width:100%}
+.map th {background:var(--panel);color:var(--pale);text-align:left}
+.map td {border-bottom:2px solid var(--line)}
+
+/* ঝপাংয়ের ফোঁটা: প্রতিটার নিজের পথ */
+.drop.d1.fx.fragment.visible {animation:d1 .9s 1.7s both}
+@keyframes d1 {0% {transform:none;opacity:1;animation-timing-function:ease-out} 45% {transform:translate(-120px,-96px);opacity:1;animation-timing-function:ease-in} 100% {transform:translate(-200px,48px);opacity:0}}
+.drop.d2.fx.fragment.visible {animation:d2 .9s 1.7s both}
+@keyframes d2 {0% {transform:none;opacity:1;animation-timing-function:ease-out} 45% {transform:translate(-94px,-192px);opacity:1;animation-timing-function:ease-in} 100% {transform:translate(-157px,48px);opacity:0}}
+.drop.d3.fx.fragment.visible {animation:d3 .9s 1.7s both}
+@keyframes d3 {0% {transform:none;opacity:1;animation-timing-function:ease-out} 45% {transform:translate(-77px,-120px);opacity:1;animation-timing-function:ease-in} 100% {transform:translate(-128px,48px);opacity:0}}
+.drop.d4.fx.fragment.visible {animation:d4 .9s 1.7s both}
+@keyframes d4 {0% {transform:none;opacity:1;animation-timing-function:ease-out} 45% {transform:translate(-60px,-264px);opacity:1;animation-timing-function:ease-in} 100% {transform:translate(-99px,48px);opacity:0}}
+.drop.d5.fx.fragment.visible {animation:d5 .9s 1.7s both}
+@keyframes d5 {0% {transform:none;opacity:1;animation-timing-function:ease-out} 45% {transform:translate(-25px,-320px);opacity:1;animation-timing-function:ease-in} 100% {transform:translate(-42px,48px);opacity:0}}
+.drop.d6.fx.fragment.visible {animation:d6 .9s 1.7s both}
+@keyframes d6 {0% {transform:none;opacity:1;animation-timing-function:ease-out} 45% {transform:translate(-8px,-224px);opacity:1;animation-timing-function:ease-in} 100% {transform:translate(-13px,48px);opacity:0}}
+.drop.d7.fx.fragment.visible {animation:d7 .9s 1.7s both}
+@keyframes d7 {0% {transform:none;opacity:1;animation-timing-function:ease-out} 45% {transform:translate(10px,-144px);opacity:1;animation-timing-function:ease-in} 100% {transform:translate(16px,48px);opacity:0}}
+.drop.d8.fx.fragment.visible {animation:d8 .9s 1.7s both}
+@keyframes d8 {0% {transform:none;opacity:1;animation-timing-function:ease-out} 45% {transform:translate(23px,-336px);opacity:1;animation-timing-function:ease-in} 100% {transform:translate(38px,48px);opacity:0}}
+.drop.d9.fx.fragment.visible {animation:d9 .9s 1.7s both}
+@keyframes d9 {0% {transform:none;opacity:1;animation-timing-function:ease-out} 45% {transform:translate(40px,-208px);opacity:1;animation-timing-function:ease-in} 100% {transform:translate(67px,48px);opacity:0}}
+.drop.d10.fx.fragment.visible {animation:d10 .9s 1.7s both}
+@keyframes d10 {0% {transform:none;opacity:1;animation-timing-function:ease-out} 45% {transform:translate(58px,-272px);opacity:1;animation-timing-function:ease-in} 100% {transform:translate(96px,48px);opacity:0}}
+.drop.d11.fx.fragment.visible {animation:d11 .9s 1.7s both}
+@keyframes d11 {0% {transform:none;opacity:1;animation-timing-function:ease-out} 45% {transform:translate(75px,-112px);opacity:1;animation-timing-function:ease-in} 100% {transform:translate(125px,48px);opacity:0}}
+.drop.d12.fx.fragment.visible {animation:d12 .9s 1.7s both}
+@keyframes d12 {0% {transform:none;opacity:1;animation-timing-function:ease-out} 45% {transform:translate(123px,-93px);opacity:1;animation-timing-function:ease-in} 100% {transform:translate(205px,48px);opacity:0}}
+
+/* ১০: বাল্ব */
+.bulb {position:absolute;width:220px;height:220px;border-radius:50%}
+.bbase {position:absolute;width:110px;height:90px;border-radius:0 0 18px 18px;background:#6E7F7C}
+/* ১১: সূর্য আর পাহাড় */
+.sunc {position:absolute;width:160px;height:160px;border-radius:50%;background:#F6BC45}
+.hill {position:absolute;border-radius:50%}
+
+</style>
+</head>
+<body>
+<div id="deck">
+<section id="cover" style="justify-content:center">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 860px;gap:80px;align-items:center">
+<div style="display:flex;flex-direction:column;gap:32px">
+<h1 style="font-family:'Baloo Da 2','Hind Siliguri',sans-serif;font-size:250px;font-weight:800;line-height:1;color:#10363C">CSS</h1>
+<p style="font-family:'Baloo Da 2','Hind Siliguri',sans-serif;font-size:72px;font-weight:600;line-height:1.25">অ্যানিমেশন:<br>ওয়েবপেজে প্রাণ আনা</p>
+<div style="width:640px;height:3px;background:#10363C"></div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<p style="font-size:44px;font-weight:600">উপস্থাপক: জান্নাতুল</p>
+<p class="soft" style="font-size:36px">তারিখ: ২৪ ডিসেম্বর ২০২৬</p>
+<p class="soft" style="font-size:36px">স্থান: E-Learning &amp; Earning Mymensingh Limited</p>
+</div>
+</div>
+<svg width="860" height="720" viewBox="0 0 860 720" role="img" aria-label="মাটিতে লাফিয়ে চলা একটা কমলা বল, পেছনে তার পথ আর মাঝের ধাপগুলো হালকা করে আঁকা, কোণে একটা কোডের পর্দা">
+<rect x="0" y="0" width="860" height="720" rx="28" fill="#CFE5E1"/>
+<path d="M0 600 L860 600 L860 692 Q860 720 832 720 L28 720 Q0 720 0 692 Z" fill="#B3D5CF"/>
+<path d="M0 600 L860 600" stroke="#10363C" stroke-width="6"/>
+<rect x="560" y="56" width="248" height="176" rx="16" fill="#0E3A40"/>
+<circle cx="584" cy="80" r="7" fill="#F6BC45"/>
+<circle cx="606" cy="80" r="7" fill="#8FE3D6"/>
+<circle cx="628" cy="80" r="7" fill="#EAF6F4"/>
+<rect x="584" y="108" width="120" height="14" rx="7" fill="#F6BC45"/>
+<rect x="612" y="138" width="70" height="14" rx="7" fill="#8FE3D6"/>
+<rect x="692" y="138" width="90" height="14" rx="7" fill="#EAF6F4"/>
+<rect x="612" y="168" width="110" height="14" rx="7" fill="#8FE3D6"/>
+<rect x="584" y="198" width="40" height="14" rx="7" fill="#F6BC45"/>
+<path d="M110 560 Q300 40 490 560 Q640 220 790 560" fill="none" stroke="#7FA9A4" stroke-width="6" stroke-dasharray="14 14" stroke-linecap="round"/>
+<circle cx="110" cy="560" r="40" fill="#F2A541" opacity="0.2"/>
+<circle cx="205" cy="365" r="40" fill="#F2A541" opacity="0.3"/>
+<circle cx="300" cy="300" r="40" fill="#F2A541" opacity="0.4"/>
+<circle cx="395" cy="365" r="40" fill="#F2A541" opacity="0.5"/>
+<ellipse cx="490" cy="568" rx="48" ry="32" fill="#F2A541" opacity="0.6"/>
+<circle cx="640" cy="390" r="40" fill="#F2A541" opacity="0.75"/>
+<circle cx="790" cy="560" r="40" fill="#F2A541"/>
+<path d="M790 524 L790 596" stroke="#FFF6E3" stroke-width="10" stroke-linecap="round"/>
+<path d="M300 228 L316 244 L300 260 L284 244 Z" fill="#C2185B"/>
+<path d="M110 620 L126 636 L110 652 L94 636 Z" fill="#C2185B"/>
+<path d="M790 620 L806 636 L790 652 L774 636 Z" fill="#C2185B"/>
+</svg>
+</div>
+</section>
+
+<section id="what">
+<h2>CSS অ্যানিমেশন কী?</h2>
+<div class="split">
+<div class="side">
+<p class="say1">আমরা শুধু বলি <b>শুরুতে কোথায়</b>, <b>শেষে কোথায়</b> আর <b>কত সময়ে</b>। মাঝের সব ছবি ব্রাউজার নিজে এঁকে নেয়।</p>
+<div class="steps3">
+<div class="stepc"><p class="n">শুরু</p><p class="t">বাক্স বাঁ দিকে</p></div>
+<div class="stepc"><p class="n">শেষ</p><p class="t">বাক্স ডান দিকে</p></div>
+<div class="stepc"><p class="n">সময়</p><p class="t">২ সেকেন্ডে</p></div>
+</div>
+<p class="say1 soft">কোনো JavaScript লাগে না, শুধু CSS।</p>
+</div>
+<div class="demo">
+<p class="hint">ক্লিক করুন: বাক্স চলবে</p>
+<div class="ghost" style="left:84px;top:280px"></div>
+<div class="ghost" style="left:564px;top:280px"></div>
+<p class="tag" style="left:104px;top:420px">শুরু</p>
+<p class="tag" style="left:596px;top:420px">শেষ</p>
+<div class="mid fx fragment" data-fragment-index="1" style="left:204px;top:500px;animation-delay:.3s"></div>
+<div class="mid fx fragment" data-fragment-index="1" style="left:324px;top:500px;animation-delay:.7s"></div>
+<div class="mid fx fragment" data-fragment-index="1" style="left:444px;top:500px;animation-delay:1.1s"></div>
+<div class="box fx fragment" data-fragment-index="1" style="left:84px;top:280px"></div>
+<p class="tag" style="left:150px;top:630px">মাঝের ছবিগুলো ব্রাউজারের আঁকা</p>
+</div>
+</div>
+</section>
+
+<section id="keyframes">
+<h2>@keyframes: নিজের হাতে ধাপ ঠিক করা</h2>
+<div class="split">
+<div class="side">
+<div class="code">
+<p><span class="k">@keyframes</span> lafao {</p>
+<p>  <span class="v">0%</span>   { transform: translateY(0); }</p>
+<p>  <span class="v">50%</span>  { transform: translateY(-300px); }</p>
+<p>  <span class="v">100%</span> { transform: translateY(0); }</p>
+<p>}</p>
+<p><span class="k">.ball</span> { <span class="v">animation</span>: lafao 1s; }</p>
+</div>
+<p class="say1"><b>@keyframes</b> দিয়ে শুরু, শেষ আর মাঝের যেকোনো ধাপ নিজে বলে দেওয়া যায়। <b>animation</b> সেটা চালায়: কোন keyframes, কত সময়ে।</p>
+</div>
+<div class="demo">
+<p class="hint">ক্লিক করুন: বল লাফাবে</p>
+<div class="mark" style="left:220px;top:210px;width:380px"></div>
+<p class="tag" style="left:620px;top:188px">50%</p>
+<div class="track" style="left:120px;top:560px;width:568px"></div>
+<p class="tag" style="left:580px;top:588px">0%, 100%</p>
+<div class="ball jump fx fragment" style="left:356px;top:464px"><div class="stripe"></div></div>
+</div>
+</div>
+</section>
+
+<section id="transform">
+<h2>transform: সরানো, ঘোরানো, বড় করা</h2>
+<div class="split">
+<div class="side">
+<div class="code">
+<p><span class="c">/* সরানো */</span></p>
+<p><span class="v">transform</span>: translateX(360px);</p>
+<p><span class="c">/* ঘোরানো */</span></p>
+<p><span class="v">transform</span>: rotate(135deg);</p>
+<p><span class="c">/* বড় করা */</span></p>
+<p><span class="v">transform</span>: scale(1.5);</p>
+</div>
+<p class="say1">transform জিনিসটাকে না ভেঙে নড়ায়। আশেপাশের কিছু ধাক্কা খায় না, তাই অ্যানিমেশন <b>মসৃণ</b> হয়।</p>
+</div>
+<div class="demo">
+<p class="hint">তিনবার ক্লিক করুন, একটা একটা করে</p>
+<p class="tag" style="left:48px;top:136px">translate</p>
+<div class="tbox tb1 fx fragment" data-fragment-index="1" style="left:250px;top:110px"></div>
+<p class="tag" style="left:48px;top:336px">rotate</p>
+<div class="tbox tb2 fx fragment" data-fragment-index="2" style="left:250px;top:310px"></div>
+<p class="tag" style="left:48px;top:536px">scale</p>
+<div class="tbox tb3 fx fragment" data-fragment-index="3" style="left:250px;top:510px"></div>
+</div>
+</div>
+</section>
+
+<section id="origin">
+<h2>transform-origin: কোন বিন্দু ঘিরে ঘুরবে</h2>
+<div class="split">
+<div class="side">
+<div class="code">
+<p><span class="k">.stick1</span> { <span class="v">transform-origin</span>: 50% 50%; }</p>
+<p><span class="c">/* মাঝখান ঘিরে, পাখার মতো */</span></p>
+<p> </p>
+<p><span class="k">.stick2</span> { <span class="v">transform-origin</span>: 50% 100%; }</p>
+<p><span class="c">/* নিচ ঘিরে, দরজার কব্জার মতো */</span></p>
+</div>
+<p class="say1">একই rotate, কিন্তু ঘোরার কেন্দ্র বদলালে নড়াচড়াটা পুরো আলাদা। ঘড়ির কাঁটা আর দরজা এভাবেই <b>এক মাথা ঘিরে</b> ঘোরে।</p>
+</div>
+<div class="demo">
+<p class="hint">ক্লিক করুন: দুটো কাঠিই হেলবে</p>
+<div class="stick st1 fx fragment" data-fragment-index="1" style="left:210px;top:220px"></div>
+<div class="pin" style="left:216px;top:356px"></div>
+<div class="stick st2 fx fragment" data-fragment-index="1" style="left:550px;top:220px"></div>
+<div class="pin" style="left:556px;top:506px"></div>
+<p class="tag" style="left:150px;top:600px">মাঝখান ঘিরে</p>
+<p class="tag" style="left:500px;top:600px">নিচ ঘিরে</p>
+</div>
+</div>
+</section>
+
+<section id="easing">
+<h2>ease: গতির মেজাজ</h2>
+<div class="split">
+<div class="side">
+<div class="code">
+<p><span class="k">.b1</span> { <span class="v">animation</span>: dour 2.4s <span class="k">linear</span>; }</p>
+<p><span class="k">.b2</span> { <span class="v">animation</span>: dour 2.4s <span class="k">ease-in</span>; }</p>
+<p><span class="k">.b3</span> { <span class="v">animation</span>: dour 2.4s <span class="k">ease-out</span>; }</p>
+</div>
+<p class="say1">তিনটা বলই একই সময়ে একই জায়গায় পৌঁছায়। তফাত শুধু পথে: কে আস্তে শুরু করে, কে আস্তে থামে।</p>
+<p class="say1">ওপর থেকে পড়া আপেল <b>ease-in</b>, ব্রেক কষা গাড়ি <b>ease-out</b>।</p>
+</div>
+<div class="demo">
+<p class="hint">ক্লিক করুন: দৌড় শুরু</p>
+<p class="tag" style="left:120px;top:140px">linear: সারাক্ষণ একই গতি</p>
+<div class="track" style="left:120px;top:272px;width:600px"></div>
+<div class="ball sm r1 fx fragment" data-fragment-index="1" style="left:120px;top:200px"><div class="stripe"></div></div>
+<p class="tag" style="left:120px;top:320px">ease-in: ধীরে শুরু, জোরে শেষ</p>
+<div class="track" style="left:120px;top:452px;width:600px"></div>
+<div class="ball sm pk r2 fx fragment" data-fragment-index="1" style="left:120px;top:380px"><div class="stripe"></div></div>
+<p class="tag" style="left:120px;top:500px">ease-out: জোরে শুরু, ধীরে থামা</p>
+<div class="track" style="left:120px;top:632px;width:600px"></div>
+<div class="ball sm tl r3 fx fragment" data-fragment-index="1" style="left:120px;top:560px"><div class="stripe"></div></div>
+</div>
+</div>
+</section>
+
+<section id="loop">
+<h2>infinite আর alternate: দোলনা থামে না</h2>
+<div class="split">
+<div class="side">
+<div class="code">
+<p><span class="k">@keyframes</span> dol {</p>
+<p>  from { transform: rotate(-28deg); }</p>
+<p>  to   { transform: rotate(28deg); }</p>
+<p>}</p>
+<p><span class="k">.dolna</span> {</p>
+<p>  <span class="v">animation</span>: dol 1.6s infinite <span class="k">alternate</span>;</p>
+<p>}</p>
+</div>
+<p class="say1"><b>infinite</b> মানে চলতেই থাকবে। <b>alternate</b> মানে যাওয়ার পর উল্টো পথে ফিরবে, লাফ দিয়ে শুরুতে যাবে না। দেয়ালঘড়ির পেন্ডুলামও এভাবেই দোলে।</p>
+</div>
+<div class="demo">
+<p class="hint">দুটো দোলনার পার্থক্য দেখুন</p>
+<div class="bar" style="left:100px;top:110px;width:608px"></div>
+<div class="swing sw1" style="left:224px;top:118px"><div class="rope"></div><div class="seat" style="background:var(--teal)"></div></div>
+<div class="swing sw2" style="left:574px;top:118px"><div class="rope"></div><div class="seat" style="background:var(--pink)"></div></div>
+<p class="tag" style="left:120px;top:530px">শুধু infinite</p>
+<p class="tag" style="left:120px;top:574px">শেষে লাফ দিয়ে শুরুতে</p>
+<p class="tag" style="left:470px;top:530px">+ alternate</p>
+<p class="tag" style="left:470px;top:574px">যায় আর ফিরে আসে</p>
+</div>
+</div>
+</section>
+
+<section id="delay">
+<h2>delay আর forwards: অপেক্ষা আর থেমে থাকা</h2>
+<div class="split">
+<div class="side">
+<div class="code">
+<p><span class="k">.b2</span> { <span class="v">animation-delay</span>: 0.6s; }</p>
+<p><span class="k">.b3</span> { <span class="v">animation-delay</span>: 1.2s; }</p>
+<p> </p>
+<p><span class="k">.ball</span> {</p>
+<p>  <span class="v">animation-fill-mode</span>: forwards;</p>
+<p>}</p>
+</div>
+<p class="say1"><b>delay</b>: একটু অপেক্ষা করে তারপর শুরু। এভাবে একটার পর একটা ঘটনা সাজানো যায়।</p>
+<p class="say1"><b>forwards</b>: শেষ হলে শেষ জায়গাতেই থেকে যায়, শুরুতে ফিরে যায় না।</p>
+</div>
+<div class="demo">
+<p class="hint">ক্লিক ১: delay, ক্লিক ২: forwards</p>
+<div class="dbox fx fragment" data-fragment-index="1" style="left:120px;top:100px"><p class="dtxt" style="left:0;top:0">১</p></div>
+<div class="dbox d2 fx fragment" data-fragment-index="1" style="left:344px;top:100px"><p class="dtxt" style="left:0;top:0">২</p></div>
+<div class="dbox d3 fx fragment" data-fragment-index="1" style="left:568px;top:100px"><p class="dtxt" style="left:0;top:0">৩</p></div>
+<p class="tag" style="left:80px;top:316px">forwards ছাড়া: শেষে ফিরে আসে</p>
+<div class="track" style="left:80px;top:452px;width:660px"></div>
+<div class="ball sm f1 fx fragment" data-fragment-index="2" style="left:80px;top:380px"><div class="stripe"></div></div>
+<p class="tag" style="left:80px;top:496px">forwards দিলে: শেষেই থেকে যায়</p>
+<div class="track" style="left:80px;top:632px;width:660px"></div>
+<div class="ball sm pk f2 fx fragment" data-fragment-index="2" style="left:80px;top:560px"><div class="stripe"></div></div>
+</div>
+</div>
+</section>
+
+<section id="poses">
+<h2>opacity: লুকাও আর দেখাও</h2>
+<div class="split">
+<div class="side">
+<div class="code">
+<p><span class="k">.off</span> { <span class="v">opacity</span>: 1; }</p>
+<p><span class="k">.on</span>  { <span class="v">opacity</span>: 0; }</p>
+<p><span class="c">/* সুইচ চাপলে উল্টে দাও */</span></p>
+<p><span class="k">.pressed .off</span> { <span class="v">opacity</span>: 0; }</p>
+<p><span class="k">.pressed .on</span>  { <span class="v">opacity</span>: 1; }</p>
+</div>
+<p class="say1">দুটো আলাদা ছবি একদম <b>একই জায়গায়</b>, একটার ওপর আরেকটা: নেভানো বাল্ব আর জ্বলা বাল্ব। একটা লুকাই, আরেকটা দেখাই।</p>
+<p class="say1 soft">opacity 0 মানে অদৃশ্য, 1 মানে পুরো দেখা যায়।</p>
+</div>
+<div class="demo">
+<p class="hint">ক্লিক করুন: বাল্ব জ্বলবে</p>
+<div class="pz1 fx fragment" data-fragment-index="1" style="position:absolute;left:0;top:0;width:808px;height:700px">
+<div class="bulb" style="left:294px;top:170px;background:#C9D3D1"></div>
+<div class="bbase" style="left:349px;top:380px"></div>
+</div>
+<div class="pz2 fx fragment" data-fragment-index="1" style="position:absolute;left:0;top:0;width:808px;height:700px">
+<div class="bulb" style="left:244px;top:120px;width:320px;height:320px;background:#FBE3A9"></div>
+<div class="bulb" style="left:294px;top:170px;background:#F6BC45"></div>
+<div class="bbase" style="left:349px;top:380px"></div>
+</div>
+<p class="tag" style="left:0;top:580px;width:804px;text-align:center">একই জায়গায় দুটো ছবি: নেভানো আর জ্বলা</p>
+</div>
+</div>
+</section>
+
+<section id="layers">
+<h2>স্তর: পাহাড়ের পেছনে গেলেই সূর্য ডোবে</h2>
+<div class="split">
+<div class="side">
+<div class="layers">
+<div class="layer"><p class="n">১</p><p>আকাশ, সবার পেছনে</p></div>
+<div class="layer"><p class="n">২</p><p>সূর্য, মাঝখানে</p></div>
+<div class="layer"><p class="n">৩</p><p>পাহাড়, সবার সামনে</p></div>
+</div>
+<div class="code">
+<p><span class="k">&lt;div</span> class="sky"<span class="k">&gt;&lt;/div&gt;</span></p>
+<p><span class="k">&lt;div</span> class="sun"<span class="k">&gt;&lt;/div&gt;</span></p>
+<p><span class="k">&lt;div</span> class="hill"<span class="k">&gt;&lt;/div&gt;</span></p>
+<p><span class="c">/* পরে লেখা জিনিস সামনে আঁকা হয় */</span></p>
+</div>
+<p class="say1">সূর্য আসলে কোথাও যায় না। শুধু <b>পাহাড়ের পেছনে</b> নেমে যায়, আর চোখে মনে হয় ডুবে গেল।</p>
+</div>
+<div class="demo" style="background:#BFE6F2">
+<div class="sunc dive fx fragment" style="left:324px;top:230px"></div>
+<div class="hill" style="left:-200px;top:470px;width:1208px;height:520px;background:#4E9F6A"></div>
+<div class="hill" style="left:420px;top:540px;width:700px;height:400px;background:#3C8757"></div>
+<p class="hint" style="width:auto;background:#0E3A40;color:#EAF6F4;padding:8px 20px;border-radius:12px">ক্লিক করুন: সূর্য ডুবে আবার উঠবে</p>
+</div>
+</div>
+</section>
+
+<section id="buttons">
+<h2>JavaScript ছাড়া বাটন: :checked</h2>
+<div class="split wide">
+<div class="side">
+<div class="code">
+<p><span class="k">&lt;input</span> type="checkbox" id="go"<span class="k">&gt;</span></p>
+<p><span class="k">&lt;label</span> for="go"<span class="k">&gt;</span>চালাও!<span class="k">&lt;/label&gt;</span></p>
+<p> </p>
+<p><span class="k">#go:checked ~ .stage .ball</span> {</p>
+<p>  <span class="v">animation</span>: gorao 1.4s;</p>
+<p>}</p>
+<p><span class="k">.stage</span> { <span class="v">--power</span>: 2; }</p>
+<p><span class="v">--X</span>: calc(150px * var(--power));</p>
+</div>
+<p class="say1">label চাপলে লুকানো checkbox-এ টিক পড়ে। <b>:checked</b> সেটা ধরে অ্যানিমেশন চালায়। আর <b>--power</b> বদলালে একই কোডে বল কত দূর যাবে, তা বদলে যায়।</p>
+</div>
+<div class="demo">
+<p class="hint">ক্লিক ১: টিক, ক্লিক ২: জোর মতো দূরত্ব</p>
+<div class="cbox" style="left:60px;top:112px"></div>
+<div class="tick fx fragment" data-fragment-index="1" style="left:60px;top:112px"><div class="t1"></div><div class="t2"></div></div>
+<p class="btn" style="left:170px;top:104px">চালাও!</p>
+<p class="tag" style="left:60px;top:250px">--power: 1</p>
+<div class="track" style="left:60px;top:372px;width:600px"></div>
+<div class="ball sm go1 fx fragment" data-fragment-index="2" style="left:60px;top:300px"><div class="stripe"></div></div>
+<p class="tag" style="left:60px;top:380px">--power: 2</p>
+<div class="track" style="left:60px;top:502px;width:600px"></div>
+<div class="ball sm pk go2 fx fragment" data-fragment-index="2" style="left:60px;top:430px"><div class="stripe"></div></div>
+<p class="tag" style="left:60px;top:510px">--power: 3</p>
+<div class="track" style="left:60px;top:632px;width:600px"></div>
+<div class="ball sm tl go3 fx fragment" data-fragment-index="2" style="left:60px;top:560px"><div class="stripe"></div></div>
+</div>
+</div>
+</section>
+
+<section id="boat" class="boatslide">
+<div class="scene">
+<img src="img/river.jpg" alt="সবুজ গ্রামের পাশে নদী" style="left:0;top:0;width:1920px;height:1024px">
+<div class="ride">
+<img src="img/boat.png" alt="কাঠের ছইওয়ালা নৌকা" style="left:352px;top:464px;width:1216px;height:347px">
+<img class="bh bh1 fx fragment" data-fragment-index="1" src="img/bhai-sit.png" alt="নীল টুপি পরা ছোট ভাই বসে আছে" style="left:936px;top:381px;width:242px;height:304px;object-fit:contain;object-position:50% 100%">
+<img class="bh bh2 fx fragment" data-fragment-index="1" src="img/bhai-push.png" alt="ভাই ঝুঁকে আপুকে ধাক্কা দিচ্ছে" style="left:936px;top:381px;width:242px;height:304px;object-fit:contain;object-position:50% 100%">
+<img class="ap1 fx fragment" data-fragment-index="1" src="img/apu-sit.png" alt="হিজাব পরা আপু মুখোমুখি বসে আছে" style="left:1139px;top:317px;width:339px;height:368px;object-fit:contain;object-position:50% 100%">
+<img class="ap2 fx fragment" data-fragment-index="1" src="img/apu-fall.png" alt="আপু উল্টে পানিতে পড়ছে" style="left:1139px;top:317px;width:339px;height:368px;object-fit:contain;object-position:50% 100%">
+<img class="ap3 fx fragment" data-fragment-index="1" src="img/apu-float.png" alt="রাগী আপু হাত ছড়িয়ে পানিতে ভাসছে" style="left:1136px;top:253px;width:344px;height:304px;object-fit:contain;object-position:50% 100%">
+<img src="img/boat-front.png" alt="" data-alt="decorative" style="left:352px;top:464px;width:1216px;height:347px">
+</div>
+<img src="img/water-front.png" alt="" data-alt="decorative" style="left:0;top:738px;width:1920px;height:286px">
+<div class="ring fx fragment" data-fragment-index="1" style="left:1589px;top:726px"></div>
+<div class="ring rg2 fx fragment" data-fragment-index="1" style="left:1589px;top:726px"></div>
+<div class="drop d1 fx fragment" data-fragment-index="1" style="left:1701px;top:741px;width:16px;height:16px"></div>
+<div class="drop d2 fx fragment" data-fragment-index="1" style="left:1696px;top:736px;width:26px;height:26px"></div>
+<div class="drop d3 dk fx fragment" data-fragment-index="1" style="left:1691px;top:731px;width:35px;height:35px"></div>
+<div class="drop d4 fx fragment" data-fragment-index="1" style="left:1686px;top:726px;width:45px;height:45px"></div>
+<div class="drop d5 fx fragment" data-fragment-index="1" style="left:1696px;top:736px;width:26px;height:26px"></div>
+<div class="drop d6 dk fx fragment" data-fragment-index="1" style="left:1691px;top:731px;width:35px;height:35px"></div>
+<div class="drop d7 fx fragment" data-fragment-index="1" style="left:1686px;top:726px;width:45px;height:45px"></div>
+<div class="drop d8 fx fragment" data-fragment-index="1" style="left:1701px;top:741px;width:16px;height:16px"></div>
+<div class="drop d9 dk fx fragment" data-fragment-index="1" style="left:1696px;top:736px;width:26px;height:26px"></div>
+<div class="drop d10 fx fragment" data-fragment-index="1" style="left:1691px;top:731px;width:35px;height:35px"></div>
+<div class="drop d11 fx fragment" data-fragment-index="1" style="left:1686px;top:726px;width:45px;height:45px"></div>
+<div class="drop d12 dk fx fragment" data-fragment-index="1" style="left:1696px;top:736px;width:26px;height:26px"></div>
+<div class="bub fx fragment" data-fragment-index="1" style="left:832px;top:240px"><p style="color:#1D4F91">হি হি হি!</p><div class="tail"></div></div>
+<div class="bub fx fragment" data-fragment-index="1" style="left:1500px;top:344px"><p style="color:#B51557">ভাইয়াআআ!</p><div class="tail"></div></div>
+<div class="chip"><h2>CSS দিয়ে নৌকার দুষ্টুমি</h2><p>ক্লিক করুন</p></div>
+</div>
+</section>
+
+<section id="recap">
+<h2>পুরো গল্পে কোন কৌশল কোথায়</h2>
+<table class="map">
+<tr><th style="width:42%">গল্পের অংশ</th><th>CSS কৌশল</th></tr>
+<tr><td>নৌকা দুলছে, থামছে না</td><td><span class="mono">@keyframes</span>, <span class="mono">infinite alternate</span>, <span class="mono">transform-origin</span></td></tr>
+<tr><td>ভাই সিটে বসে ঝুঁকে পড়ে</td><td><span class="mono">rotate</span>, নিচ ঘিরে ঘোরা</td></tr>
+<tr><td>ভাই বসা থেকে ধাক্কার পোজে</td><td><span class="mono">opacity</span> দিয়ে দুই ছবি বদল</td></tr>
+<tr><td>আপু উল্টে পানিতে পড়ে</td><td><span class="mono">translate</span> + <span class="mono">rotate</span>, <span class="mono">ease-in</span></td></tr>
+<tr><td>পানির নিচে ডুব</td><td>স্তর: সামনের পানির ছবির পেছনে</td></tr>
+<tr><td>ঝপাং, তারপর রাগী মুখে ভেসে ওঠা</td><td><span class="mono">animation-delay</span>, <span class="mono">forwards</span></td></tr>
+<tr><td>বাটন, গতি আর ধাক্কার জোর</td><td><span class="mono">:checked</span>, <span class="mono">--slow</span>, <span class="mono">--power</span></td></tr>
+</table>
+<p class="say1">নিজে বাটন চেপে খেলে দেখুন: <a href="boat/">নৌকার দুষ্টুমির পুরো পেজ</a></p>
+</section>
+
+</div>
+<div id="count"></div>
+<script>
+const S=[...document.querySelectorAll('#deck>section')];let i=0,step=0,groups=[];
+function fit(){const d=document.getElementById('deck');const k=Math.min(innerWidth/1920,innerHeight/1080);d.style.transform='translate(-50%,-50%) scale('+k+')'}
+function build(sec){const fr=[...sec.querySelectorAll('.fragment')];const m=new Map();let n=1e6;
+fr.forEach(e=>{const a=e.getAttribute('data-fragment-index');const key=a!==null?+a:n++;if(!m.has(key))m.set(key,[]);m.get(key).push(e)});
+return [...m.keys()].sort((a,b)=>a-b).map(k=>m.get(k))}
+function show(n){S[i].classList.remove('on');i=Math.max(0,Math.min(S.length-1,n));S.forEach(s=>s.querySelectorAll('.fragment').forEach(e=>e.classList.remove('visible')));S[i].classList.add('on');groups=build(S[i]);step=0;document.getElementById('count').textContent=(i+1)+' / '+S.length;history.replaceState(null,'','#'+(i+1))}
+function next(){if(step<groups.length){groups[step++].forEach(e=>e.classList.add('visible'))}else if(i<S.length-1)show(i+1)}
+function prev(){show(i-1)}
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}else if(e.key=='f'||e.key=='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}else if(e.key=='Home')show(0);else if(e.key=='End')show(S.length-1)});
+addEventListener('click',e=>{if(e.target.closest('a'))return;next()});
+addEventListener('contextmenu',e=>{e.preventDefault();prev()});
+addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>
