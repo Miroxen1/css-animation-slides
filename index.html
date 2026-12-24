@@ -18,7 +18,10 @@ p,li,h1,h2,h3,td,th{overflow-wrap:break-word}
 table{width:100%;border-collapse:separate;border-spacing:0;border:solid #0003;border-width:2px 0 0 2px}
 th,td{padding:.35em .6em;text-align:left;border:solid #0003;border-width:0 2px 2px 0}
 .fragment{opacity:0;visibility:hidden}.fragment.visible{opacity:1;visibility:visible}
-#count{position:fixed;right:14px;bottom:10px;font:14px sans-serif;color:#9FC3BF;opacity:.6}
+.nav{position:fixed;bottom:14px;z-index:10;border:0;border-radius:12px;padding:10px 18px;font:600 18px "Hind Siliguri",sans-serif;color:#EAF6F4;background:rgba(14,58,64,.55);cursor:pointer;opacity:.75;transition:opacity .2s}
+.nav:hover,.nav:focus-visible{opacity:1;background:rgba(14,58,64,.9)}
+#prevBtn{left:14px}#nextBtn{right:14px}
+#count{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;font:14px sans-serif;color:#9FC3BF;opacity:.6}
 
 :root {--bg:#EFF7F6;--ink:#10363C;--soft:#46625F;--panel:#0E3A40;--card:#FAFDFC;--line:#BFD9D6;--pink:#C2185B;--amber:#F6BC45;--mint:#8FE3D6;--pale:#EAF6F4;--ball:#F2A541;--teal:#1F8A8A}
 body {font-family:"Hind Siliguri", Arial, sans-serif;line-height:1.45}
@@ -613,6 +616,8 @@ p {font-size:36px}
 </section>
 
 </div>
+<button class="nav" id="prevBtn" type="button" aria-label="আগের স্লাইড">◀ আগে</button>
+<button class="nav" id="nextBtn" type="button" aria-label="পরের ধাপ">পরে ▶</button>
 <div id="count"></div>
 <script>
 const S=[...document.querySelectorAll('#deck>section')];let i=0,step=0,groups=[];
@@ -624,7 +629,9 @@ function show(n){S[i].classList.remove('on');i=Math.max(0,Math.min(S.length-1,n)
 function next(){if(step<groups.length){groups[step++].forEach(e=>e.classList.add('visible'))}else if(i<S.length-1)show(i+1)}
 function prev(){show(i-1)}
 addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}else if(e.key=='f'||e.key=='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}else if(e.key=='Home')show(0);else if(e.key=='End')show(S.length-1)});
-addEventListener('click',e=>{if(e.target.closest('a'))return;next()});
+addEventListener('click',e=>{if(e.target.closest('a,.nav'))return;next()});
+document.getElementById('prevBtn').addEventListener('click',()=>prev());
+document.getElementById('nextBtn').addEventListener('click',()=>next());
 addEventListener('contextmenu',e=>{e.preventDefault();prev()});
 addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
 </script>
