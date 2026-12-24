@@ -159,12 +159,11 @@ p {font-size:36px}
 .tick .t2 {position:absolute;left:26px;top:28px;width:38px;height:9px;border-radius:5px;background:var(--pale);transform:rotate(-50deg)}
 .tick.fx.fragment {opacity:0}
 .tick.fx.fragment.visible {opacity:1;animation:fadein .3s ease both}
-.go1.fx.fragment.visible {animation:p1 1.4s ease-in-out .3s both}
-.go2.fx.fragment.visible {animation:p2 1.4s ease-in-out .3s both}
-.go3.fx.fragment.visible {animation:p3 1.4s ease-in-out .3s both}
-@keyframes p1 {from {transform:none} to {transform:translateX(150px) rotate(240deg)}}
-@keyframes p2 {from {transform:none} to {transform:translateX(300px) rotate(480deg)}}
-@keyframes p3 {from {transform:none} to {transform:translateX(450px) rotate(720deg)}}
+.go1 {--power:1}
+.go2 {--power:2}
+.go3 {--power:3}
+.go1.fx.fragment.visible, .go2.fx.fragment.visible, .go3.fx.fragment.visible {animation:gorao 1.4s ease-in-out .3s both}
+@keyframes gorao {from {transform:none} to {transform:translateX(calc(150px * var(--power))) rotate(calc(240deg * var(--power)))}}
 .split.wide {grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
 
 /* ১৩: আসল গল্প */
@@ -542,12 +541,14 @@ p {font-size:36px}
 <div class="code">
 <p><span class="k">&lt;input</span> type="checkbox" id="go"<span class="k">&gt;</span></p>
 <p><span class="k">&lt;label</span> for="go"<span class="k">&gt;</span>চালাও!<span class="k">&lt;/label&gt;</span></p>
-<p> </p>
 <p><span class="k">#go:checked ~ .stage .ball</span> {</p>
 <p>  <span class="v">animation</span>: gorao 1.4s;</p>
 <p>}</p>
-<p><span class="k">.stage</span> { <span class="v">--power</span>: 2; }</p>
-<p><span class="v">--X</span>: calc(150px * var(--power));</p>
+<p><span class="k">.ball1</span> { <span class="v">--power</span>: 1; }</p>
+<p><span class="k">.ball2</span> { <span class="v">--power</span>: 2; }</p>
+<p><span class="k">.ball3</span> { <span class="v">--power</span>: 3; }</p>
+<p><span class="c">/* gorao-র শেষ ধাপে */</span></p>
+<p>translateX(calc(150px * <span class="v">var(--power)</span>))</p>
 </div>
 <p class="say1">label চাপলে লুকানো checkbox-এ টিক পড়ে। <b>:checked</b> সেটা ধরে অ্যানিমেশন চালায়। আর <b>--power</b> বদলালে একই কোডে বল কত দূর যাবে, তা বদলে যায়।</p>
 </div>
