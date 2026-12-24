@@ -517,18 +517,20 @@ p {font-size:36px}
 <div class="layer"><p class="n">৩</p><p>পাহাড়, সবার সামনে</p></div>
 </div>
 <div class="code">
-<p><span class="k">&lt;div</span> class="sky"<span class="k">&gt;&lt;/div&gt;</span></p>
-<p><span class="k">&lt;div</span> class="sun"<span class="k">&gt;&lt;/div&gt;</span></p>
-<p><span class="k">&lt;div</span> class="hill"<span class="k">&gt;&lt;/div&gt;</span></p>
-<p><span class="c">/* পরে লেখা জিনিস সামনে আঁকা হয় */</span></p>
+<p><span class="k">.sky, .sun, .hill</span> { <span class="v">position</span>: absolute; }</p>
+<p><span class="k">.sky</span>  { <span class="v">z-index</span>: 1; }</p>
+<p><span class="k">.sun</span>  { <span class="v">z-index</span>: 2; }</p>
+<p><span class="k">.hill</span> { <span class="v">z-index</span>: 3; }</p>
+<p><span class="c">/* z-index যত বড়, তত সামনে থাকে */</span></p>
 </div>
 <p class="say1">সূর্য আসলে কোথাও যায় না। শুধু <b>পাহাড়ের পেছনে</b> নেমে যায়, আর চোখে মনে হয় ডুবে গেল।</p>
 </div>
 <div class="demo" style="background:#BFE6F2">
-<div class="sunc dive fx fragment" style="left:324px;top:230px"></div>
-<div class="hill" style="left:-200px;top:470px;width:1208px;height:520px;background:#4E9F6A"></div>
-<div class="hill" style="left:420px;top:540px;width:700px;height:400px;background:#3C8757"></div>
-<p class="hint" style="width:auto;background:#0E3A40;color:#EAF6F4;padding:8px 20px;border-radius:12px">ক্লিক করুন: সূর্য ডুবে আবার উঠবে</p>
+<div class="sky" style="position:absolute;left:0;top:0;width:100%;height:100%;background:#BFE6F2;z-index:1"></div>
+<div class="sunc dive fx fragment" style="left:324px;top:230px;z-index:2"></div>
+<div class="hill" style="left:-200px;top:470px;width:1208px;height:520px;background:#4E9F6A;z-index:3"></div>
+<div class="hill" style="left:420px;top:540px;width:700px;height:400px;background:#3C8757;z-index:3"></div>
+<p class="hint" style="z-index:4;width:auto;background:#0E3A40;color:#EAF6F4;padding:8px 20px;border-radius:12px">ক্লিক করুন: সূর্য ডুবে আবার উঠবে</p>
 </div>
 </div>
 </section>
