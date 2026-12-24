@@ -452,13 +452,12 @@ p {font-size:36px}
 <div class="split">
 <div class="side">
 <div class="code">
-<p><span class="k">.box</span> { <span class="v">animation</span>: uthe 0.5s; }</p>
-<p><span class="k">.b1</span> { <span class="v">animation-delay</span>: 0s; }</p>
 <p><span class="k">.b2</span> { <span class="v">animation-delay</span>: 0.6s; }</p>
 <p><span class="k">.b3</span> { <span class="v">animation-delay</span>: 1.2s; }</p>
 <p> </p>
-<p><span class="k">.ball1</span> { <span class="v">animation</span>: gorao 1.6s; }</p>
-<p><span class="k">.ball2</span> { <span class="v">animation</span>: gorao 1.6s <span class="k">forwards</span>; }</p>
+<p><span class="k">.ball</span> {</p>
+<p>  <span class="v">animation-fill-mode</span>: forwards;</p>
+<p>}</p>
 </div>
 <p class="say1"><b>delay</b>: একটু অপেক্ষা করে তারপর শুরু। এভাবে একটার পর একটা ঘটনা সাজানো যায়।</p>
 <p class="say1"><b>forwards</b>: শেষ হলে শেষ জায়গাতেই থেকে যায়, শুরুতে ফিরে যায় না।</p>
